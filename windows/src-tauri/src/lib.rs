@@ -24,6 +24,7 @@ mod island;
 mod launch;
 mod local_chat;
 mod log;
+mod media;
 mod mail;
 mod net;
 mod notes;
@@ -607,6 +608,39 @@ fn local_set_key(url: String, key: String) -> Result<(), String> {
     local_chat::set_custom_key(&url, &key)
 }
 
+/// Images in the chat (`/gambar <prompt>`): one image, saved on disk and
+/// shown in the island. The provider is the island's active image provider.
+#[tauri::command]
+async fn media_generate(provider: String, prompt: String) -> Result<media::MediaResult, String> {
+    media::generate(&provider, &prompt).await
+}
+
+/// Video in the chat (`/video <prompt>`): starts a job at once; the island
+/// polls `media_job_status` until the MP4 is downloaded.
+#[tauri::command]
+async fn media_start_video(provider: String, prompt: String) -> Result<media::MediaJob, String> {
+    media::start_video(&provider, &prompt).await
+}
+
+/// One status check for a video job started by `media_start_video`.
+#[tauri::command]
+async fn media_job_status(job_id: String) -> Result<media::MediaJob, String> {
+    media::job_status(&job_id).await
+}
+
+/// Open a finished image or video with the app Windows would use for it.
+/// Only files in Coucou's own media folder can be opened this way.
+#[tauri::command]
+fn media_open_file(path: String) -> Result<(), String> {
+    media::open_file(&path)
+}
+
+/// Show a finished image or video in Explorer.
+#[tauri::command]
+fn media_reveal_file(path: String) -> Result<(), String> {
+    media::reveal_file(&path)
+}
+
 #[tauri::command]
 fn chat_reset(chat: State<Chat>) {
     chat.reset();
@@ -971,6 +1005,11 @@ pub fn run() {
             claude_api_models,
             local_connect,
             local_set_key,
+            media_generate,
+            media_start_video,
+            media_job_status,
+            media_open_file,
+            media_reveal_file,
             chat_reset,
             ingest_file,
             secret_present,

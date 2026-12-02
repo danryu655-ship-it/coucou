@@ -6,6 +6,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { emitTo, listen } from "@tauri-apps/api/event";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import type { Settings } from "./state";
+import type { MediaJob, MediaResult } from "./media";
 import type { RecapHistory, RecapPrefs } from "../recap/summary";
 import type { SpotifyState } from "./spotify";
 import type { UpdateStatus } from "./update";
@@ -399,6 +400,19 @@ export const Bridge = {
   /** One chat turn. The API key and any file bytes never leave Rust. */
   chatSend: (query: string, context: ChatContext | null, mail = false) =>
     callOrThrow<{ text: string }>("chat_send", { query, context, mail }),
+  /** One image (`/gambar`): the finished file, saved on disk. */
+  mediaGenerate: (provider: string, prompt: string) =>
+    callOrThrow<MediaResult>("media_generate", { provider, prompt }),
+  /** Start a video (`/video`): a job at once, polled with mediaJobStatus. */
+  mediaStartVideo: (provider: string, prompt: string) =>
+    callOrThrow<MediaJob>("media_start_video", { provider, prompt }),
+  /** One status check for a video job. */
+  mediaJobStatus: (jobId: string) =>
+    callOrThrow<MediaJob>("media_job_status", { jobId }),
+  /** Open a finished image or video with the app Windows would use for it. */
+  mediaOpenFile: (path: string) => callOrThrow<void>("media_open_file", { path }),
+  /** Show a finished image or video in Explorer. */
+  mediaRevealFile: (path: string) => callOrThrow<void>("media_reveal_file", { path }),
   chatReset: () => call<void>("chat_reset"),
   /**
    * The models a provider offers, for the picker in the chat view. Rust asks

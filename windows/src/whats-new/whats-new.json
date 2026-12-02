@@ -2,6 +2,81 @@
   "about": "What's new, shown once in the island after Coucou updates itself (src/whats-new/). Every Windows and Linux release adds its entry here, in the 14 languages: 1 to 4 items, a short title and one line each, an icon from scripts/test-whats-new.py. python3 scripts/test-whats-new.py checks it.",
   "releases": [
     {
+      "version": "0.6.1",
+      "items": [
+        {
+          "icon": "paint",
+          "title": {
+            "en": "Make pictures and videos",
+            "zh-Hans": "生成图片和视频",
+            "hi": "चित्र और वीडियो बनाएँ",
+            "es": "Crea imágenes y videos",
+            "ar": "أنشئ صوراً وفيديوهات",
+            "fr": "Crée des images et des vidéos",
+            "bn": "ছবি ও ভিডিও তৈরি করুন",
+            "pt-BR": "Crie imagens e vídeos",
+            "ru": "Создавайте картинки и видео",
+            "id": "Buat gambar dan video",
+            "de": "Bilder und Videos erstellen",
+            "tr": "Resim ve video oluşturun",
+            "ko": "이미지와 동영상 만들기",
+            "ja": "画像と動画を作る"
+          },
+          "detail": {
+            "en": "Type /gambar for a picture or /video for a video. The free Pollinations picture needs no key; the rest are trials — add a key in Settings → Chat.",
+            "zh-Hans": "输入 /gambar 生成图片，或 /video 生成视频。免费的 Pollinations 图片不需要密钥；其余为试用——请在“设置 → 聊天”中添加密钥。",
+            "hi": "चित्र के लिए /gambar या वीडियो के लिए /video लिखें। मुफ़्त Pollinations चित्र के लिए कोई कुंजी नहीं चाहिए; बाकी परीक्षण हैं — Settings → Chat में कुंजी जोड़ें।",
+            "es": "Escribe /gambar para una imagen o /video para un video. La imagen gratuita de Pollinations no necesita clave; las demás son pruebas: añade una clave en Ajustes → Chat.",
+            "ar": "اكتب /gambar لصورة أو /video لفيديو. صورة Pollinations المجانية لا تحتاج مفتاحاً؛ الباقي تجارب — أضف مفتاحاً في الإعدادات ← الدردشة.",
+            "fr": "Tapez /gambar pour une image ou /video pour une vidéo. L’image gratuite de Pollinations n’a besoin d’aucune clé ; les autres sont des essais — ajoutez une clé dans Réglages → Chat.",
+            "bn": "ছবির জন্য /gambar অথবা ভিডিওর জন্য /video লিখুন। বিনামূল্যের Pollinations ছবির জন্য কোনো কী লাগে না; বাকিগুলো ট্রায়াল — Settings → Chat-এ কী যোগ করুন।",
+            "pt-BR": "Digite /gambar para uma imagem ou /video para um vídeo. A imagem gratuita do Pollinations não precisa de chave; as outras são testes — adicione uma chave em Ajustes → Chat.",
+            "ru": "Введите /gambar для картинки или /video для видео. Бесплатное изображение Pollinations не требует ключа; остальные — пробные, добавьте ключ в «Настройки → Чат».",
+            "id": "Ketik /gambar untuk gambar atau /video untuk video. Gambar gratis Pollinations tidak butuh key; yang lain trial — tambahkan key di Pengaturan → Chat.",
+            "de": "Tippe /gambar für ein Bild oder /video für ein Video. Das kostenlose Pollinations-Bild braucht keinen Schlüssel; die anderen sind Testversionen — füge einen Schlüssel unter Einstellungen → Chat hinzu.",
+            "tr": "Görsel için /gambar, video için /video yazın. Ücretsiz Pollinations görseli anahtar gerektirmez; diğerleri deneme sürümüdür — Ayarlar → Sohbet bölümüne anahtar ekleyin.",
+            "ko": "이미지는 /gambar, 동영상은 /video를 입력하세요. 무료 Pollinations 이미지는 키가 필요 없고, 나머지는 평가판입니다 — 설정 → 채팅에서 키를 추가하세요.",
+            "ja": "画像は /gambar、動画は /video と入力してください。無料の Pollinations 画像はキー不要です。その他はトライアルです——設定 → チャットでキーを追加してください。"
+          }
+        },
+        {
+          "icon": "sparkles",
+          "title": {
+            "en": "Pictures open right in the island",
+            "zh-Hans": "图片直接在岛上打开",
+            "hi": "चित्र सीधे आइलैंड में खुलते हैं",
+            "es": "Las imágenes se abren en la isla",
+            "ar": "الصور تُفتح مباشرة على الجزيرة",
+            "fr": "Les images s’ouvrent dans l’île",
+            "bn": "ছবি সরাসরি আইল্যান্ডে খোলে",
+            "pt-BR": "As imagens abrem direto na ilha",
+            "ru": "Картинки открываются прямо на острове",
+            "id": "Gambar terbuka langsung di island",
+            "de": "Bilder öffnen sich direkt auf der Insel",
+            "tr": "Resimler adanın içinde açılır",
+            "ko": "이미지가 아일랜드에서 바로 열립니다",
+            "ja": "画像はアイランドで直接開く"
+          },
+          "detail": {
+            "en": "A picture shows in the chat, and a video's progress shows there too — open it or show it in its folder when it is ready.",
+            "zh-Hans": "图片直接显示在聊天中，视频的进度也会显示——完成后打开它，或在文件夹中查看。",
+            "hi": "चित्र चैट में ही दिखता है, और वीडियो की प्रगति भी वहीं दिखती है — तैयार होने पर उसे खोलें या उसके फ़ोल्डर में देखें।",
+            "es": "La imagen aparece en el chat, y el progreso del video también: ábrelo o muéstralo en su carpeta cuando esté listo.",
+            "ar": "تظهر الصورة في الدردشة، ويظهر تقدّم الفيديو هناك أيضاً — افتحه أو اعرضه في مجلده عند جاهزيته.",
+            "fr": "L’image s’affiche dans le chat, et la progression de la vidéo aussi — ouvrez-la ou affichez-la dans son dossier quand elle est prête.",
+            "bn": "ছবি চ্যাটেই দেখা যায়, ভিডিওর অগ্রগতিও সেখানেই দেখা যায় — তৈরি হলে খুলুন বা তার ফোল্ডারে দেখুন।",
+            "pt-BR": "A imagem aparece no chat, e o progresso do vídeo também — abra-o ou mostre-o na pasta quando estiver pronto.",
+            "ru": "Картинка показывается в чате, и ход создания видео тоже — откройте его или покажите в папке, когда будет готово.",
+            "id": "Gambar tampil di chat, dan progres video juga tampil di sana — buka atau tampilkan di foldernya saat sudah siap.",
+            "de": "Das Bild erscheint im Chat, und auch der Fortschritt des Videos — öffne es oder zeige es in seinem Ordner, sobald es fertig ist.",
+            "tr": "Görsel sohbette görünür, videonun ilerlemesi de orada görünür — hazır olunca açın veya klasöründe gösterin.",
+            "ko": "이미지는 채팅에 표시되고, 동영상 진행 상황도 거기에 표시됩니다 — 준비되면 열거나 폴더에서 확인하세요.",
+            "ja": "画像はチャットに表示され、動画の進行状況もそこに表示されます——できたら開くか、フォルダーで表示できます。"
+          }
+        }
+      ]
+    },
+    {
       "version": "0.6.0",
       "items": [
         {

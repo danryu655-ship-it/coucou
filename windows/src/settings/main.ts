@@ -6,6 +6,7 @@
 import "./settings.css";
 import { Bridge, onEvent, type HookPreview, type HookStatus, type ShortcutsReport, type SubscriptionStatus } from "../core/bridge";
 import { CUSTOM_SERVER_KEY, providerDef, urlExposure } from "../core/providers";
+import { MEDIA_PROVIDERS } from "../core/media";
 import {
   ISLAND_SHORTCUTS, SHORTCUTS, SHORTCUT_TEXT, activeKeys, displayKeys, duplicates, effective,
   recordPress, type Binding,
@@ -696,6 +697,107 @@ function chatProvidersSection(
     {},
     h("h2", {}, h("span", { text: CHAT_STRINGS.providersTitle })),
     h("div", { class: "hint", text: CHAT_STRINGS.providersHint }),
+    list,
+  );
+}
+
+// ── Images & video section ────────────────────────────────────────────────────
+
+const MEDIA_STRINGS = {
+  get title() { return t("Images & video"); },
+  get hint() { return t("Type /gambar <prompt> for an image, or /video <prompt> for a video. Pictures and videos are saved on this computer. The free Pollinations image needs no key at all; the others are trials and spend their own credits."); },
+  get imageProvider() { return t("Image provider"); },
+  get videoProvider() { return t("Video provider"); },
+  get freeNoKey() { return t("Free, no key"); },
+};
+
+/** Which media provider `/gambar` and `/video` use, and each one's key. */
+function mediaSection(present: Record<string, boolean>): HTMLElement {
+  const list = h("div", { style: "display:flex;flex-direction:column;gap:8px" });
+
+  const providerSelect = (kind: "image" | "video", current: string, onPick: (id: string) => void): HTMLElement => {
+    const select = h("select", { style: "flex:1 1 auto;min-width:0" }) as HTMLSelectElement;
+    for (const p of MEDIA_PROVIDERS.filter((p) => (kind === "image" ? p.image : p.video))) {
+      const option = h("option", { value: p.id, text: `${p.name} — ${p.note}` }) as HTMLOptionElement;
+      if (p.id === current) option.selected = true;
+      select.append(option);
+    }
+    select.addEventListener("change", () => {
+      onPick(select.value);
+      void save();
+    });
+    const label = h("label", {}, h("span", { text: kind === "image" ? MEDIA_STRINGS.imageProvider : MEDIA_STRINGS.videoProvider }));
+    return h("div", { class: "row" }, label, select);
+  };
+  list.append(
+    providerSelect("image", settings.mediaImageProvider || "pollinations-classic", (id) => { settings.mediaImageProvider = id; }),
+    providerSelect("video", settings.mediaVideoProvider || "pollinations", (id) => { settings.mediaVideoProvider = id; }),
+  );
+
+  for (const def of MEDIA_PROVIDERS) {
+    if (!def.key) {
+      list.append(
+        h("div", { class: "row" },
+          h("label", {}, h("span", { text: def.name })),
+          h("span", { class: "hint", text: MEDIA_STRINGS.freeNoKey }),
+        ),
+        h("div", { class: "hint", style: "margin:-4px 0 0 144px", text: def.note }),
+      );
+      continue;
+    }
+    const key = def.key;
+    const input = h("input", {
+      type: "password",
+      placeholder: present[key] ? CHAT_STRINGS.stored : def.name,
+      autocomplete: "off",
+      spellcheck: "false",
+      style: "flex:1 1 auto;min-width:0",
+    }) as HTMLInputElement;
+    const dotEl = statusDot(present[key] ?? false);
+    const saveBtn = h("button", { text: CHAT_STRINGS.save });
+    const removeBtn = h("button", { class: "danger", text: CHAT_STRINGS.remove });
+    const refresh = () => {
+      input.placeholder = present[key] ? CHAT_STRINGS.stored : def.name;
+      dotEl.style.background = present[key] ? "#22c55e" : "#f4505e";
+      removeBtn.style.display = present[key] ? "" : "none";
+    };
+    saveBtn.addEventListener("click", async () => {
+      const value = input.value.trim();
+      if (!value) return;
+      try {
+        await Bridge.secretSet(key, value);
+        present[key] = true;
+        input.value = "";
+      } catch {
+        dotEl.style.background = "#f5a524";
+        return;
+      }
+      refresh();
+    });
+    removeBtn.addEventListener("click", async () => {
+      try {
+        await Bridge.secretClear(key);
+        present[key] = false;
+      } catch {
+        dotEl.style.background = "#f5a524";
+        return;
+      }
+      refresh();
+    });
+    refresh();
+    list.append(
+      h("div", { class: "row" },
+        h("label", {}, h("span", { text: def.name })),
+        input, saveBtn, removeBtn, dotEl,
+      ),
+      h("div", { class: "hint", style: "margin:-4px 0 0 144px", text: def.note }),
+    );
+  }
+  return h(
+    "section",
+    {},
+    h("h2", {}, h("span", { text: MEDIA_STRINGS.title })),
+    h("div", { class: "hint", text: MEDIA_STRINGS.hint }),
     list,
   );
 }
@@ -1562,6 +1664,10 @@ async function render() {
     const key = providerDef(def.id).key!;
     chatKeys[key] = (await Bridge.secretPresent(key)) ?? false;
   }
+  const mediaKeys: Record<string, boolean> = {};
+  for (const def of MEDIA_PROVIDERS) {
+    if (def.key) mediaKeys[def.key] = (await Bridge.secretPresent(def.key)) ?? false;
+  }
   const customKey = (await Bridge.secretPresent(CUSTOM_SERVER_KEY)) ?? false;
 
   declaredViews.length = 0;
@@ -1573,7 +1679,7 @@ async function render() {
     general: () => [generalSection()],
     pills: () => [activePillsSection(connected)],
     agents: () => [claudeSection(status), agentsSection(agents), planSection(status)],
-    chat: () => [subscriptionsSection(), apiSection(hasKey, claudeRelay), chatProvidersSection(chatKeys, keyChanged), localSection(customKey)],
+    chat: () => [subscriptionsSection(), apiSection(hasKey, claudeRelay), chatProvidersSection(chatKeys, keyChanged), mediaSection(mediaKeys), localSection(customKey)],
     integrations: () => [integrationsSection(present), ...whatsappSections()],
     phone: () => [phoneSection(settings.phoneLink ?? false, toggle, settings)],
     shortcuts: () => [shortcutsSection(shortcutReport)],

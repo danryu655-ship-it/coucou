@@ -52,6 +52,11 @@ pub struct Settings {
     /// that can answer through its own terminal tool (cli_relay.rs). A
     /// provider not in it was never switched: see cli_relay::uses_subscription.
     pub chat_subscriptions: BTreeMap<String, bool>,
+    /// The image provider `/gambar` uses, and the video provider `/video`
+    /// uses (media.rs). Empty means the defaults: Pollinations Classic for
+    /// images (free, no key) and Pollinations for video.
+    pub media_image_provider: String,
+    pub media_video_provider: String,
     /// Addresses of the model servers once connected; empty means not connected.
     pub ollama_url: String,
     pub lmstudio_url: String,
@@ -174,6 +179,8 @@ impl Default for Settings {
             chat_provider: crate::chat::ANTHROPIC.into(),
             chat_models: BTreeMap::new(),
             chat_subscriptions: BTreeMap::new(),
+            media_image_provider: "pollinations-classic".into(),
+            media_video_provider: "pollinations".into(),
             ollama_url: String::new(),
             lmstudio_url: String::new(),
             custom_url: String::new(),
@@ -477,6 +484,8 @@ mod tests {
   "planRelayInstalled": true,
   "showCodexPlanInNotch": true,
   "chatProvider": "ollama",
+  "mediaImageProvider": "pollinations-classic",
+  "mediaVideoProvider": "pollinations",
   "chatModels": { "ollama": "llama3.2", "openai": "gpt-x" },
   "chatSubscriptions": { "google": true, "anthropic": false },
   "ollamaUrl": "http://127.0.0.1:11434",

@@ -16,6 +16,7 @@ import {
 import { Sound } from "../core/sound";
 import { chipLabel, loadSubscriptions, subscribedProviders, subscription } from "../core/subscriptions";
 import { State, type ChatMessage } from "../core/state";
+import { mediaBlock, mediaProvider, parseMediaCommand, splitMedia, type MediaJob, type MediaResult } from "../core/media";
 import type { ViewHost } from "./views";
 import { N_, t, tl } from "../i18n/i18n";
 import { HOST_OS } from "../core/pills";
@@ -35,6 +36,42 @@ const STRINGS = {
 
 let nextId = 1;
 
+/** A finished image or video, or a video still rendering, as a card under the answer. */
+function mediaCard(media: MediaResult | MediaJob): HTMLElement {
+  const card = h("div", { class: "media-card", style: "display:flex;flex-direction:column;gap:6px;margin-top:6px" });
+  const isJob = "jobId" in media;
+  const provider = mediaProvider(media.provider);
+  const label = h("div", { class: "md-p", style: "font-size:12px;opacity:0.8", text: `${provider?.name ?? media.provider} · ${media.prompt}` });
+  card.append(label);
+  if (!isJob && media.kind === "image" && media.dataUrl) {
+    card.append(h("img", { src: media.dataUrl, alt: media.prompt, style: "max-width:100%;border-radius:8px;display:block" }));
+  }
+  if (!isJob && media.kind === "image" && !media.dataUrl) {
+    card.append(h("div", { class: "md-p", text: media.file }));
+  }
+  if (isJob && media.status === "working") {
+    card.append(h("div", { class: "md-p", text: t("Generating…") }));
+  }
+  if (isJob && media.status === "failed") {
+    card.append(h("div", { class: "md-p", text: media.error ?? t("Failed") }));
+  }
+  if ((!isJob && media.kind === "video") || (isJob && media.status === "done" && media.file)) {
+    const file = media.file!;
+    card.append(h("div", { class: "md-p", text: file }));
+  }
+  const buttons = h("div", { style: "display:flex;gap:6px" });
+  const file = !isJob ? media.file : (media.status === "done" ? media.file : undefined);
+  if (file) {
+    const open = h("button", { class: "picker-link", text: tl("Open") });
+    open.addEventListener("click", () => void Bridge.mediaOpenFile(file));
+    const reveal = h("button", { class: "picker-link", text: tl("Show in folder") });
+    reveal.addEventListener("click", () => void Bridge.mediaRevealFile(file));
+    buttons.append(open, reveal);
+  }
+  if (buttons.childNodes.length) card.append(buttons);
+  return card;
+}
+
 function bubble(message: ChatMessage): HTMLElement {
   if (message.role === "user") {
     return h(
@@ -44,10 +81,13 @@ function bubble(message: ChatMessage): HTMLElement {
     );
   }
   const reply = h("div", { class: "reply" });
-  // A mail plan (```coucou-mail) is never shown as raw JSON: its card goes under the answer.
-  const { prose, plan } = splitPlan(message.content);
+  // Neither a mail plan (```coucou-mail) nor a media block (```coucou-media)
+  // is ever shown as raw JSON: each one's card goes under the answer.
+  const { prose: withoutMedia, media } = splitMedia(message.content);
+  const { prose, plan } = splitPlan(withoutMedia);
   renderMarkdown(reply, prose);
   if (plan) reply.append(mailPlanCard(`chat-${message.id}-${message.content.length}`, "", message.content));
+  if (media) reply.append(mediaCard(media));
   return h("div", { class: "chat-row" }, reply);
 }
 
@@ -292,6 +332,49 @@ export function buildPrompt(onHeightChange: () => void): ViewHost {
     log.scrollTop = log.scrollHeight;
   });
 
+  /** A video job's card, refreshed every few seconds until it finishes. */
+  function pollVideoJob(messageId: number, jobId: string) {
+    let tries = 0;
+    const timer = window.setInterval(() => {
+      void (async () => {
+        tries++;
+        let job: MediaJob | null = null;
+        try {
+          job = await Bridge.mediaJobStatus(jobId);
+        } catch {
+          job = null;
+        }
+        if (!job || job.status !== "working") {
+          window.clearInterval(timer);
+          if (!job) return;
+        }
+        const entry = State.chatHistory.find((m) => m.id === messageId);
+        if (!entry) {
+          window.clearInterval(timer);
+          return;
+        }
+        entry.content = mediaBlock(job);
+        renderedCount = -1; // the card's status changed: redraw the log
+        State.notify();
+        if (tries >= 200) window.clearInterval(timer); // ~10 minutes, then stop asking
+      })();
+    }, 3000);
+  }
+
+  /** `/gambar <prompt>` or `/video <prompt>`: media, not a chat turn. */
+  async function submitMedia(kind: "image" | "video", prompt: string): Promise<void> {
+    const provider = kind === "image" ? State.settings.mediaImageProvider : State.settings.mediaVideoProvider;
+    if (kind === "image") {
+      const result = await Bridge.mediaGenerate(provider, prompt);
+      State.chatHistory.push({ id: nextId++, role: "assistant", content: mediaBlock(result) });
+      return;
+    }
+    const job = await Bridge.mediaStartVideo(provider, prompt);
+    const id = nextId++;
+    State.chatHistory.push({ id, role: "assistant", content: mediaBlock(job) });
+    pollVideoJob(id, job.jobId);
+  }
+
   async function submit() {
     const query = input.value.trim();
     if (!query || sending) return;
@@ -311,8 +394,13 @@ export function buildPrompt(onHeightChange: () => void): ViewHost {
       State.chatHistory.length === 1 && file ? { kind: "file", name: file.name, path: file.path } : null;
 
     try {
-      const reply = await Bridge.chatSend(query, context, MailChat.on && HOST_OS === "windows");
-      State.chatHistory.push({ id: nextId++, role: "assistant", content: reply.text });
+      const media = parseMediaCommand(query);
+      if (media) {
+        await submitMedia(media.kind, media.prompt);
+      } else {
+        const reply = await Bridge.chatSend(query, context, MailChat.on && HOST_OS === "windows");
+        State.chatHistory.push({ id: nextId++, role: "assistant", content: reply.text });
+      }
       State.stateOverride = null;
       Sound.play("finish");
     } catch (err) {

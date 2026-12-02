@@ -16,6 +16,15 @@ pub const KNOWN_KEYS: &[&str] = &[
     "openrouter-api-key",
     "100milionseek-api-key",
     "openai-compatible-key",
+    // Image & video providers (media.rs): each key is only ever sent to its
+    // own provider. Pollinations Classic needs no key at all.
+    "pollinations-api-key",
+    "together-api-key",
+    "stability-api-key",
+    "replicate-api-key",
+    "fal-api-key",
+    "leonardo-api-key",
+    "wavespeed-api-key",
     "n8n-url",
     "n8n-api-key",
     "vercel-token",

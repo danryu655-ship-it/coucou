@@ -132,6 +132,9 @@ export interface Settings {
   showCodexPlanInNotch: boolean;
   /** Who the chat talks to (see core/providers.ts); picked in the chat view. */
   chatProvider: ProviderId;
+  /** The image provider `/gambar` uses, and the video provider `/video` uses (see core/media.ts). */
+  mediaImageProvider: string;
+  mediaVideoProvider: string;
   /** The model picked for each provider other than Anthropic, by provider id. */
   chatModels: Record<string, string>;
   /** Settings → Chat → Your AI subscriptions: each provider's switch (cli_relay.rs). */
@@ -199,6 +202,8 @@ export const DEFAULT_SETTINGS: Settings = {
   planRelayInstalled: false,
   showCodexPlanInNotch: false,
   chatProvider: "anthropic",
+  mediaImageProvider: "pollinations-classic",
+  mediaVideoProvider: "pollinations",
   chatModels: {},
   chatSubscriptions: {},
   ollamaUrl: "",
