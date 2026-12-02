@@ -171,7 +171,8 @@ struct JobState {
     error: Option<String>,
 }
 
-static JOBS: Mutex<HashMap<String, JobState>> = Mutex::new(HashMap::new());
+static JOBS: std::sync::LazyLock<Mutex<HashMap<String, JobState>>> =
+    std::sync::LazyLock::new(|| Mutex::new(HashMap::new()));
 
 fn jobs() -> std::sync::MutexGuard<'static, HashMap<String, JobState>> {
     JOBS.lock().unwrap_or_else(|e| e.into_inner())
@@ -333,7 +334,7 @@ async fn post_json(url: &str, auth: Option<(&str, &str)>, body: Value, timeout: 
     let response = req.send().await.map_err(|e| tf("Network error: {error}", &[("error", &e.to_string())]))?;
     let status = response.status().as_u16();
     let bytes = net::read_capped(response, net::MAX_BODY).await?;
-    if !response.status().is_success() {
+    if !(200..300).contains(&status) {
         return Err(status_error(status, &net::error_detail(&bytes)));
     }
     serde_json::from_slice(&bytes).map_err(|_| t("Unexpected API response."))
@@ -574,7 +575,7 @@ async fn generate_replicate(model: &str, key: Option<&str>, prompt: &str, video:
     replicate_output(&out, key, prompt, video).await
 }
 
-async fn replicate_output(body: &Value, key: &str, prompt: &str, video: bool) -> Result<MediaResult, String> {
+async fn replicate_output(body: &Value, _key: &str, prompt: &str, video: bool) -> Result<MediaResult, String> {
     let output = body.get("output");
     let url = match output {
         Some(Value::String(u)) => Some(u.clone()),
@@ -880,7 +881,7 @@ pub async fn job_status(job_id: &str) -> Result<MediaJob, String> {
             });
         }
     }
-    let key = provider(&provider)
+    let key = self::provider(&provider)
         .and_then(|p| p.key)
         .and_then(secrets::get);
     let outcome = check_video(&provider, &resume, key.as_deref()).await;
