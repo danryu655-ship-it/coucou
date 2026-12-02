@@ -186,7 +186,7 @@ export function showsUpdateHint(waiting: boolean, state: BotStateName, pending: 
 
 /** The release page of this version, for "All changes". */
 export function releasePage(platform: "windows" | "linux", version: string): string {
-  return `https://github.com/Louis-CFM/coucou/releases/tag/${platform}-v${encodeURIComponent(version)}`;
+  return `https://github.com/danryu655-ship-it/coucou/releases/tag/${platform}-v${encodeURIComponent(version)}`; // fork: our releases, not upstream's
 }
 
 /** Buy Mochi a coffee: the same Stripe link as the Coucou page (docs/index.html). */

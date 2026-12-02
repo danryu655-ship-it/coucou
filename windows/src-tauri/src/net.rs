@@ -113,6 +113,9 @@ pub fn anthropic_endpoint(raw: &str) -> Result<Url, String> {
 /// would otherwise see (and usually fail) a loopback address.
 pub fn client(url: &Url, timeout: Duration) -> Result<reqwest::Client, String> {
     let mut builder = reqwest::Client::builder()
+        // A browser User-Agent: some providers (100MilionSeek) sit behind
+        // Cloudflare, which blocks bare library user-agents (error 1010).
+        .user_agent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
         .connect_timeout(Duration::from_secs(10).min(timeout))
         .timeout(timeout);
     if is_loopback_url(url) {

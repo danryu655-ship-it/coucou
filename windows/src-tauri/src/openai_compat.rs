@@ -65,6 +65,19 @@ pub const PROVIDERS: &[Provider] = &[
         not_chat: &[],
         max_tokens_field: "max_tokens",
     },
+    // Fork addition: 100MilionSeek, an OpenAI-compatible API with free
+    // models (deepseek-v4.1-flash-free). The key is entered by the user in
+    // Settings and kept in the credential store; no key value lives here.
+    Provider {
+        id: "100milionseek",
+        name: "100MilionSeek",
+        base_url: "https://100milionseek.top/v1",
+        key: "100milionseek-api-key",
+        models_path: "models",
+        default_model: "deepseek-v4.1-flash-free",
+        not_chat: &[],
+        max_tokens_field: "max_tokens",
+    },
 ];
 
 pub fn provider(id: &str) -> Option<&'static Provider> {
@@ -346,6 +359,9 @@ mod tests {
             "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
         );
         assert_eq!(url(p("openrouter"), "models").unwrap().as_str(), "https://openrouter.ai/api/v1/models");
+        assert_eq!(url(p("100milionseek"), "chat/completions").unwrap().as_str(), "https://100milionseek.top/v1/chat/completions");
+        assert_eq!(url(p("100milionseek"), "models").unwrap().as_str(), "https://100milionseek.top/v1/models");
+        assert_eq!(p("100milionseek").default_model, "deepseek-v4.1-flash-free");
         for prov in PROVIDERS {
             assert!(crate::secrets::KNOWN_KEYS.contains(&prov.key), "{}", prov.key);
             assert!(prov.base_url.starts_with("https://"));
